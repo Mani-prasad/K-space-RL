@@ -1,0 +1,71 @@
+project_name: ACDC
+num_steps: 32
+num_envs: 50
+update_epochs: 6
+num_minibatches: 60
+ppo_batch_size: 600
+use_amp: False
+total_timesteps: 100000000
+gamma: 0.99
+gae_lambda: 0.9
+clip_coef: 0.1
+clip_vloss: True
+norm_adv: True
+ent_coef: 0.05
+vf_coef: 0.3
+max_grad_norm: 0.5
+target_kl: null
+
+
+log_interval: 6
+eval_interval: 6
+seed: 666
+budget: 32
+weight_decay: 0.001
+device: cuda
+
+optim:
+  name: adamw
+  lr: 0.0004
+  weight_decay: 0.0001
+  momentum: 0.9
+
+scheduler:
+  step_size: 2000     # (for StepLR) Decay every 1000 steps
+  gamma: 0.98         # (for StepLR) Multiply LR by gamma each step_size
+  T_max: 10000        # (for CosineAnnealingLR) Maximum number of iterations
+
+snapshot_dir: /*******/output
+load_from_snapshot_base_dir: None
+
+logging:
+  level: DEBUG
+
+hydra:
+  run:
+    dir: /*******/output/${now:%Y.%m.%d}/${now:%H%M%S}_${project_name}
+
+
+model:
+  _target_: rl.ppo_core.KspaceMaskedActorCritic_MT
+  action_space: ???
+  image_shape: ${env.image_shape}
+  dropout: 0.0
+  feature_dim: 256
+  mt_shape: [ 256 ]
+
+
+
+env:
+  envname: acdc_env
+  val_shuffle: False
+  num_workers: 3
+  image_shape: [ 256, 256 ]
+  batch_size: ???
+  val_batch_size: 80
+  observation_space: [ 1, 256, 256 ]
+  use_weighted_sampler: True
+  datadir: /*******generated_files
+  split_csv_file: /*******/metadata_acdc.csv
+  train_sampler_filename: /*******/meta_data.p
+
